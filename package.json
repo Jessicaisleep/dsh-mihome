@@ -1,6 +1,6 @@
 {
   "name": "@jessicaisleep/dsh-mihome",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "DSH 全屋智能工作台：局域网与蓝牙发现、米家云端、Home Assistant 实体控制、已支持的本地协议、私有连接配置与自定义场景。控制项按设备实际能力提供；管理页读取和仅识别协议见支持矩阵。 · DSH smart-home workbench with LAN/BLE discovery, Mi Home cloud, Home Assistant entities, supported local protocols, private connection settings and custom scenes. Controls follow reported device capabilities; see the support matrix for read-only and discovery-only protocols.",
   "type": "module",
   "main": "lib/index.js",
