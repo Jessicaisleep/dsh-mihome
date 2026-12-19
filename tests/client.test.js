@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+const packageName = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).name;
+
 // Exercise the registered client and its handlers; only React hooks and HTTP are faked.
 // Contracts: https://react.dev/reference/react-dom/components/input and
 // https://react.dev/learn/synchronizing-with-effects#fetching-data
@@ -50,9 +52,9 @@ function clientHarness(route = () => undefined) {
   }
   const slots = new Map(), calls = [], timers = new Map(); let timerId = 0;
   const devices = [{ id: 'a', name: 'Device A' }, { id: 'b', name: 'Device B' }];
-  let plugin;
+  let plugin, moduleId;
   vm.runInNewContext(readFileSync(new URL('../client.js', import.meta.url), 'utf8'), {
-    window: { __ModuleLoader__: { load(spec) { plugin = spec.factory(() => React); } } },
+    window: { __ModuleLoader__: { load(spec) { moduleId = spec.id; plugin = spec.factory(() => React); } } },
     navigator: { language: 'zh-CN' }, URL, console,
     setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id; }, clearTimeout(id) { timers.delete(id); },
     fetch: async (url, init = {}) => {
@@ -73,7 +75,7 @@ function clientHarness(route = () => undefined) {
   const shell = mount(slots.get('main').render());
   button(shell.tree, '全屋').props.onClick(); shell.render();
   const panel = mount(nodes(shell.tree).find((node) => node.type?.name === 'SmartHomePanel'));
-  return { mount, panel, slots, calls, shell, timers, async mihome() {
+  return { mount, panel, slots, calls, shell, timers, moduleId, async mihome() {
     button(shell.tree, '米家').props.onClick(); shell.render();
     const legacy = mount(nodes(shell.tree).find((node) => node.type?.name === 'Panel'));
     await legacy.flush(); return legacy;
@@ -256,6 +258,10 @@ test('a newer toast cancels the older timer and small enum buttons announce sele
 
 test('sidebar identifies unified whole-home controls', () => {
   assert.equal(clientHarness().slots.get('sidebar.panellist').meta.label(), '全屋智能');
+});
+
+test('client module registers under its package name', () => {
+  assert.equal(clientHarness().moduleId, packageName);
 });
 
 for (const failure of [{ ok: false, error: 'device refused' }, { ok: true, result: { ok: false, error: 'adapter refused' } }]) {
