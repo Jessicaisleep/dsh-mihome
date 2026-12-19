@@ -2536,9 +2536,19 @@ window.__ModuleLoader__.load({
         }
         const resources = ['devices', 'homes', 'scenes', 'consumables'];
         const results = await Promise.all(resources.map(async (resource) => {
-          try { return [resource, await getJSON(resource), '']; }
-          catch (err) { return [resource, {}, err?.body?.error ?? err.message ?? String(err)]; }
+          try { return [resource, await getJSON(resource), '', '']; }
+          catch (err) { return [resource, {}, err?.body?.error ?? err.message ?? String(err), err?.body?.code ?? '']; }
         }));
+        // 本地凭据还在但云端已判定登录失效时，后端会把这些资源请求标成
+        // need_login。此时必须回到扫码登录，不能一直停在只有错误横幅的页面。
+        const needLogin = results.some(([, , , code]) => code === 'need_login');
+        if (needLogin) {
+          setStatus({ ...(state ?? {}), logged_in: false });
+          setResourceErrors({});
+          setResourceBusy(false);
+          setReady(true);
+          return;
+        }
         const data = Object.fromEntries(results.map(([resource, result]) => [resource, result]));
         const failures = Object.fromEntries(results.filter(([, , message]) => message).map(([resource, , message]) => [resource, message]));
         setResourceErrors(failures);
