@@ -878,28 +878,38 @@ class MijiaService:
             return []
         result: list[dict] = []
         for item in raw_items or []:
-            if item.get("is_ignore"):
+            if not isinstance(item, dict) or item.get("is_ignore"):
                 continue
-            detail = item.get("details") or {}
-            try:
-                value = float(detail.get("value"))
-            except (TypeError, ValueError):
-                continue
-            try:
-                threshold = float(json.loads(detail.get("inadeq") or "{}").get("val"))
-            except (TypeError, ValueError):
-                threshold = None
-            result.append({
-                "did": str(item.get("did") or ""),
-                "name": str(item.get("name") or ""),
-                "model": str(item.get("model") or ""),
-                "description": str(detail.get("description") or ""),
-                "type": str(detail.get("type_name") or ""),
-                "value": value,
-                "threshold": threshold,
-                "low": threshold is not None and value < threshold,
-                "updated": int(detail.get("update_time") or 0),
-            })
+            details = item.get("details")
+            # 上游只把「长度恰好为 1」的详情列表压成 dict；多耗材设备
+            # （例如洗碗机的 Rinse Aid + Dishwasher salt）拿到的是 list。
+            if isinstance(details, dict):
+                details = [details]
+            elif not isinstance(details, list):
+                details = []
+            for detail in details:
+                if not isinstance(detail, dict):
+                    continue
+                try:
+                    value = float(detail.get("value"))
+                except (TypeError, ValueError):
+                    continue
+                try:
+                    inadeq = json.loads(detail.get("inadeq") or "{}")
+                    threshold = float(inadeq.get("val")) if isinstance(inadeq, dict) else None
+                except (TypeError, ValueError):
+                    threshold = None
+                result.append({
+                    "did": str(item.get("did") or ""),
+                    "name": str(item.get("name") or ""),
+                    "model": str(item.get("model") or ""),
+                    "description": str(detail.get("description") or item.get("name") or ""),
+                    "type": str(detail.get("type_name") or detail.get("consumable_type") or ""),
+                    "value": value,
+                    "threshold": threshold,
+                    "low": threshold is not None and value < threshold,
+                    "updated": int(detail.get("update_time") or 0),
+                })
         return result
 
     @_serialized
