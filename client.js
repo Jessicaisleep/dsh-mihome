@@ -15,7 +15,7 @@
  * rc.3 的 slot 是惰性声明的，apply 阶段裸 register() 会被静默丢弃。
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-mihome',
+  id: '@jessicaisleep/dsh-mihome',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
