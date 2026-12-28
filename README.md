@@ -28,7 +28,7 @@
 
 ### 安装与依赖
 
-需要 DSH `>=0.2.2-rc.3 <0.3.0`、Python 3.12，以及可访问家庭网络的 DSH Host。通过 DSH 的插件管理器安装本地目录或发布包；请勿手工改写正在使用的 profile。
+需要 DSH `>=0.2.2-rc.3`（不设版本上限，已在 `0.4.0-rc.1` 上验证）、Python 3.12，以及可访问家庭网络的 DSH Host。通过 DSH 的插件管理器安装本地目录或发布包；请勿手工改写正在使用的 profile。
 
 在插件目录准备 Python 环境（Windows）：
 
@@ -156,7 +156,7 @@ Routers, switches, ONTs and NAS currently provide public management-page informa
 
 ### Installation and connection
 
-Requires DSH `>=0.2.2-rc.3 <0.3.0`, Python 3.12, and a Host that can reach the devices. Install through DSH Plugin Manager. Create a virtual environment and install `requirements.txt`; install `requirements-optional.txt` for mDNS, Tuya and BLE. Set `pythonPath` when the environment is outside the plugin directory. Virtual environments, credentials and runtime data are not shipped in the package.
+Requires DSH `>=0.2.2-rc.3` (no upper version limit; verified on `0.4.0-rc.1`), Python 3.12, and a Host that can reach the devices. Install through DSH Plugin Manager. Create a virtual environment and install `requirements.txt`; install `requirements-optional.txt` for mDNS, Tuya and BLE. Set `pythonPath` when the environment is outside the plugin directory. Virtual environments, credentials and runtime data are not shipped in the package.
 
 Open the smart-home tab, scan, or add a private connection even when the list is empty. To connect HA, use ID `home_assistant:main` with a JSON object containing `base_url` and a long-lived `token`, then scan. Its entities appear independently; identical entity names on different hubs remain separate. Other endpoints use `protocol:IP` with an explicit `ip` and verified protocol credentials/mappings.
 
