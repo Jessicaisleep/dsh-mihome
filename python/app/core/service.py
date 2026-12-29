@@ -226,10 +226,17 @@ class MijiaService:
 
     @_serialized
     def login_status(self) -> bool:
-        try:
-            return self._api.available
-        except Exception:
-            return False
+        """是否持有可用的登录凭据。
+
+        只看本地 auth.json 是否含齐上游所需字段，不做云端网络校验：
+        upstream 的 `available` 会请求 check_new_msg，网络抖动/超时会被
+        误报成“未登录”，让面板在已登录时弹出扫码登录，还可能把用户
+        拖进一次不必要的 token 刷新。真正的鉴权与自动刷新由后续设备
+        请求里的 `_refresh_token()` 负责。
+        """
+        data = getattr(self._api, "auth_data", None) or {}
+        required = ("ua", "ssecurity", "userId", "cUserId", "serviceToken")
+        return all(key in data for key in required)
 
     @_serialized
     def qr_login_begin(self) -> dict | None:

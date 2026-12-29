@@ -132,6 +132,16 @@ test("legacy power rejects explicit non-boolean state without toggling a device"
   assert.deepEqual(panel.requests[0][1], {did:'fake',state:false});
 });
 
+test("login status failure is reported instead of looking logged out", async () => {
+  const panel = makePanel({}, new Error("bridge timeout"));
+  const response = await request(panel.routes.get("/dsh-mihome/api/status"), {
+    method: "GET", path: "/dsh-mihome/api/status",
+  });
+  assert.equal(response.json.ok, false);
+  assert.equal(response.json.logged_in, null);
+  assert.match(response.json.error, /bridge timeout/);
+});
+
 test("credential status never returns record payloads", async () => {
   const panel = makePanel();
   const response = await request(panel.routes.get("/dsh-mihome/api/smart-home/credentials"), {

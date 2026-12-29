@@ -100,6 +100,20 @@ test('whole-home is the initial view and Mi Home remains directly available', ()
   assert.ok(button(initial.tree, '米家'));
 });
 
+test('a need_login resource error returns to the sign-in card', async () => {
+  const app = clientHarness((path) => {
+    if (path === 'status') return { ok: true, logged_in: true };
+    if (path === 'devices') {
+      const error = new Error('登录已失效');
+      error.body = { code: 'need_login', error: '登录已失效' };
+      throw error;
+    }
+    return { ok: true };
+  });
+  const panel = await app.mihome();
+  assert.ok(nodes(panel.tree).find((node) => node.type?.name === 'LoginCard'));
+});
+
 test('unknown boolean values offer explicit on/off without announcing an off switch', async () => {
   const app = clientHarness((path) => path.startsWith('smart-home/device?') ? detail([boolCap]) : undefined);
   const [cap] = await app.open();
